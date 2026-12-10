@@ -1,0 +1,13 @@
+# Biblioteca Cuca
+- [x] Adicionar /duvidas com menu ativo, cinco unidades configuráveis e todas as perguntas e respostas do anexo, sem incorporar as fotos de referência.
+- [x] Verificar acordeões, carrossel, busca, navegação e telas mobile/desktop; 31 testes passaram, 20 respostas e cinco unidades verificadas no navegador, sem erros e sem rolagem lateral em 320/390/768/1336. Fotos definitivas e descrições não fornecidas permanecem explicitamente indisponíveis em campos configuráveis; páginas existentes preservadas.
+- [x] Adicionar Favoritos persistentes neste navegador, integração com detalhes, grade/lista, compartilhamento e impressão.
+- [x] Verificar Favoritos: 19 testes passaram; persistência após recarga, sincronização entre abas, remoção, grade/lista, compartilhamento, impressão e 320/390/768 sem rolagem lateral confirmados. Dados e falhas da API verificados com respostas interceptadas somente nos testes; API local real indisponível neste ambiente.
+- [x] Reproduzir HOME e adaptar para celular usando imagens fornecidas.
+- [x] Implementar serviço FastAPI, busca, acervo e detalhe com estados reais.
+- [x] Verificar interações, telas e testes; API real local indisponível no ambiente, fluxo validado com respostas interceptadas apenas no navegador de teste.
+- [x] Refinar detalhes do livro conforme os novos anexos, mantendo HOME e API existentes.
+- [x] Exibir metadados ausentes e exemplares sem inventar dados; distinguir carregamento, 404 e conexão.
+- [x] Verificar detalhes, busca, retorno ao acervo e telas mobile/desktop; 9 testes passaram e fluxos foram verificados com respostas interceptadas somente nos testes, pois a API real local não respondeu. Favoritar informa indisponibilidade, sem simular salvamento.
+- [x] Reestruturar Acervo/Busca com filtros laterais, grade de quatro colunas e carregamento progressivo, mantendo HOME e detalhes.
+- [x] Verificar filtros, contagem, busca, navegação e responsividade do novo Acervo; 13 testes passaram e os fluxos foram exercitados com respostas interceptadas somente no navegador de teste. A API local real não respondeu neste ambiente.
