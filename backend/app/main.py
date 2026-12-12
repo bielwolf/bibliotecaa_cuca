@@ -1,9 +1,9 @@
 import os
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 from app.database import get_db
-from app.schemas import UsuarioCreate, UsuarioResponse, LivroCreate, LivroResponse, ReservaCreate, ReservaResponse, LocalizacaoCreate, LocalizacaoResponse, ExemplarCreate, ExemplarResponse, FavoritoCreate, FavoritoResponse
+from app.schemas import UsuarioCreate, UsuarioResponse, LivroCreate, LivroResponse, LivroDetalheResponse, ReservaCreate, ReservaResponse, LocalizacaoCreate, LocalizacaoResponse, ExemplarCreate, ExemplarResponse, FavoritoCreate, FavoritoResponse
 from app.models import Usuario, Livro, Reserva, Localizacao, Exemplar, Favorito
 from datetime import datetime, timezone
 
@@ -70,6 +70,10 @@ def criar_livro(payload: LivroCreate, db: Session = Depends(get_db)):
         autor=payload.autor,
         isbn=payload.isbn,
         categoria=payload.categoria,
+        idioma=payload.idioma,
+        numero_chamada=payload.numero_chamada,
+        descricao_fisica=payload.descricao_fisica,
+        resumo=payload.resumo,
         quantidade_total=payload.quantidade_total,
         quantidade_disponivel=qtd_disponivel,
     )
@@ -395,14 +399,17 @@ def devolver_reserva(
     return reserva
 
 
-@app.get ("/livros/{livro_id}", response_model=LivroResponse)
+@app.get("/livros/{livro_id}", response_model=LivroDetalheResponse)
 def listar_livro_por_id(
     livro_id: int,
     db: Session = Depends(get_db)
     ):
 
     livro = (
-        db.query(Livro).filter(Livro.id == livro_id).first()
+        db.query(Livro)
+        .options(selectinload(Livro.exemplares).joinedload(Exemplar.localizacao))
+        .filter(Livro.id == livro_id)
+        .first()
     )
 
     if not livro: 

@@ -22,6 +22,10 @@ class LivroCreate(BaseModel):
     autor: str = Field(..., max_length=150)
     isbn: str | None = Field(default=None, max_length=13)
     categoria: str = Field(..., min_length=1, max_length=100)
+    idioma: str = Field(default="Português", min_length=2, max_length=50)
+    numero_chamada: str = Field(default="", max_length=80)
+    descricao_fisica: str = Field(default="", max_length=255)
+    resumo: str = Field(default="", max_length=2000)
     quantidade_disponivel: int | None = Field(default=None, ge=0)
     quantidade_total: int = Field(..., ge=0)
 
@@ -41,6 +45,10 @@ class LivroResponse(BaseModel):
     autor: str
     isbn: str | None
     categoria: str
+    idioma: str
+    numero_chamada: str
+    descricao_fisica: str
+    resumo: str
     quantidade_disponivel: int
     quantidade_total: int
     data_cadastro: datetime
@@ -68,6 +76,7 @@ class LocalizacaoResponse(BaseModel):
     id: int
     nome: str
 
+
 class ExemplarCreate(BaseModel):
     livro_id: int = Field(..., gt=0)
     localizacao_id: int = Field(..., gt=0)
@@ -82,7 +91,15 @@ class ExemplarResponse(BaseModel):
     localizacao_id: int
     numero_tombo: str
     ano: int | None
-    situacao: str
+    situacao: Literal["DISPONIVEL", "EMPRESTADO", "INDISPONIVEL"]
+
+
+class ExemplarDetalheResponse(ExemplarResponse):
+    localizacao: LocalizacaoResponse
+
+
+class LivroDetalheResponse(LivroResponse):
+    exemplares: list[ExemplarDetalheResponse]
 
 class FavoritoCreate(BaseModel):
     usuario_id: int = Field(..., gt=0)

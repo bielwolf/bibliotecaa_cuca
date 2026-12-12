@@ -1,6 +1,6 @@
 from datetime import datetime
-from sqlalchemy import CheckConstraint, UniqueConstraint, DateTime, ForeignKey, String, func
-from sqlalchemy.orm import mapped_column, Mapped
+from sqlalchemy import CheckConstraint, UniqueConstraint, DateTime, ForeignKey, String, Text, func, text
+from sqlalchemy.orm import mapped_column, Mapped, relationship
 from app.database import Base
 
 class Usuario(Base):
@@ -17,9 +17,17 @@ class Livro(Base):
     autor: Mapped[str] = mapped_column(String(150), nullable=False)
     isbn: Mapped[str | None] = mapped_column(String(13), nullable=True, unique=True)
     categoria: Mapped[str] = mapped_column(String(100), nullable=False)
+    idioma: Mapped[str] = mapped_column(String(50), nullable=False, server_default=text("'Português'"))
+    numero_chamada: Mapped[str] = mapped_column(String(80), nullable=False, server_default=text("''"))
+    descricao_fisica: Mapped[str] = mapped_column(String(255), nullable=False, server_default=text("''"))
+    resumo: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     quantidade_disponivel: Mapped[int] = mapped_column(nullable=False)
     quantidade_total: Mapped[int] = mapped_column(nullable=False)
     data_cadastro: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    exemplares: Mapped[list["Exemplar"]] = relationship(
+        back_populates="livro",
+        order_by="Exemplar.numero_tombo",
+    )
 
     __table_args__ = (
         CheckConstraint('quantidade_disponivel >= 0',
@@ -47,6 +55,7 @@ class Localizacao(Base):
     __tablename__ = "localizacoes"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     nome: Mapped[str] = mapped_column(String(150), nullable=False)
+    exemplares: Mapped[list["Exemplar"]] = relationship(back_populates="localizacao")
 
 
 class Exemplar(Base):
@@ -57,6 +66,8 @@ class Exemplar(Base):
     numero_tombo: Mapped[str] = mapped_column(String(30), nullable=False, unique=True)
     ano: Mapped[int | None] = mapped_column(nullable=True)
     situacao: Mapped[str] = mapped_column(String(20), nullable=False, server_default="DISPONIVEL")
+    livro: Mapped["Livro"] = relationship(back_populates="exemplares")
+    localizacao: Mapped["Localizacao"] = relationship(back_populates="exemplares")
 
     __table_args__ = (
         CheckConstraint("situacao IN ('DISPONIVEL', 'EMPRESTADO', 'INDISPONIVEL')", name='chk_situacao_validos'),

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, api, livrosUrl, normalizeApiUrl } from './api';
-import type { LivroResponse } from './api';
+import type { LivroDetalheResponse, LivroResponse } from './api';
 
 afterEach(() => vi.unstubAllGlobals());
 describe('FastAPI contract', () => {
@@ -16,8 +16,8 @@ describe('FastAPI contract', () => {
   it('omits empty filter values', () => {
     expect(livrosUrl('http://127.0.0.1:8000', { titulo: ' ' })).toBe('http://127.0.0.1:8000/livros');
   });
-  it('requests the filtered list and accepts a nullable ISBN without extra fields', async () => {
-    const book: LivroResponse = { id: 12, titulo: 'Cuca', autor: 'Maria', isbn: null, categoria: 'Ficção', quantidade_total: 4, quantidade_disponivel: 2 };
+  it('requests the filtered list with complete catalog metadata', async () => {
+    const book: LivroResponse = { id: 12, titulo: 'Cuca', autor: 'Maria', isbn: null, categoria: 'Ficção', idioma: 'Português', numero_chamada: '869.9 CUC', descricao_fisica: '1 volume ; 21 cm.', resumo: 'Resumo catalográfico.', quantidade_total: 4, quantidade_disponivel: 2 };
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [book] });
     vi.stubGlobal('fetch', fetchMock);
     expect(await api.livros({ titulo: 'Cuca', autor: 'Maria', categoria: 'Ficção' })).toEqual([book]);
@@ -27,7 +27,28 @@ describe('FastAPI contract', () => {
     );
   });
   it('requests the exact detail endpoint and preserves response fields', async () => {
-    const book = { id: 12, titulo: 'Cuca', autor: 'Maria', isbn: '123', categoria: 'Ficção', quantidade_total: 4, quantidade_disponivel: 2 };
+    const book: LivroDetalheResponse = {
+      id: 12,
+      titulo: 'Cuca',
+      autor: 'Maria',
+      isbn: '123',
+      categoria: 'Ficção',
+      idioma: 'Português',
+      numero_chamada: '869.9 CUC',
+      descricao_fisica: '1 volume ; 21 cm.',
+      resumo: 'Resumo catalográfico.',
+      quantidade_total: 4,
+      quantidade_disponivel: 2,
+      exemplares: [{
+        id: 1,
+        livro_id: 12,
+        localizacao_id: 2,
+        numero_tombo: 'CUCA-CUC-01',
+        ano: 2024,
+        situacao: 'DISPONIVEL',
+        localizacao: { id: 2, nome: 'CUCA Barra — Estante BRA-01' },
+      }],
+    };
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => book });
     vi.stubGlobal('fetch', fetchMock);
     expect(await api.livro('12')).toEqual(book);

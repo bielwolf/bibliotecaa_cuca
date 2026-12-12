@@ -76,6 +76,14 @@ uvicorn app.main:app --reload
 
 A API ficará disponível em `http://127.0.0.1:8000` e a documentação interativa em `http://127.0.0.1:8000/docs`.
 
+Para criar ou atualizar os livros e exemplares de demonstração no banco configurado em `SUPABASE_URL`, execute a partir da raiz do projeto:
+
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+python seed_livros.py
+```
+
 ### Frontend
 
 Em outro terminal, no diretório raiz:

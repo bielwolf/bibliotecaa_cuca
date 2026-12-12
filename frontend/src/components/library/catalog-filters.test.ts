@@ -3,9 +3,9 @@ import type { LivroResponse } from '@/services/api';
 import { catalogTitle, filterCatalogBooks, uniqueBookValues } from './catalog-filters';
 
 const books: LivroResponse[] = [
-  { id: 1, titulo: 'Livro A', autor: 'Maria', isbn: '1', categoria: 'História', quantidade_total: 2, quantidade_disponivel: 1 },
-  { id: 2, titulo: 'Livro B', autor: 'Maria', isbn: '2', categoria: 'Ficção', quantidade_total: 1, quantidade_disponivel: 1 },
-  { id: 3, titulo: 'Livro C', autor: 'José', isbn: '3', categoria: 'História', quantidade_total: 3, quantidade_disponivel: 2 },
+  { id: 1, titulo: 'Livro A', autor: 'Maria', isbn: '1', categoria: 'História', idioma: 'Português', numero_chamada: '823.1 AUT', descricao_fisica: '1 volume ; 21 cm.', resumo: 'Resumo de teste.', quantidade_total: 2, quantidade_disponivel: 1 },
+  { id: 2, titulo: 'Livro B', autor: 'Maria', isbn: '2', categoria: 'Ficção', idioma: 'Português', numero_chamada: '823.1 AUT', descricao_fisica: '1 volume ; 21 cm.', resumo: 'Resumo de teste.', quantidade_total: 1, quantidade_disponivel: 1 },
+  { id: 3, titulo: 'Livro C', autor: 'José', isbn: '3', categoria: 'História', idioma: 'Português', numero_chamada: '823.1 AUT', descricao_fisica: '1 volume ; 21 cm.', resumo: 'Resumo de teste.', quantidade_total: 3, quantidade_disponivel: 2 },
 ];
 
 describe('Filtros locais do acervo', () => {

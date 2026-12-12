@@ -2,8 +2,14 @@ import { Link } from '@tanstack/react-router';
 import { BookOpen, ChevronRight, Heart, RefreshCw, Unplug } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BookCover } from '@/components/library/book-cover';
-import type { LivroResponse } from '@/services/api';
+import type { ExemplarSituacao, LivroDetalheResponse } from '@/services/api';
 import { useFavorites } from '@/services/favorites';
+
+const situacaoExemplar: Record<ExemplarSituacao, string> = {
+  DISPONIVEL: 'Disponível',
+  EMPRESTADO: 'Emprestado',
+  INDISPONIVEL: 'Indisponível',
+};
 
 export function BookDetailState({ pending, notFound, onRetry }: { pending: boolean; notFound: boolean; onRetry: () => void }) {
   return <div className="catalog-state detail-state" role={pending ? 'status' : 'alert'}>
@@ -11,7 +17,7 @@ export function BookDetailState({ pending, notFound, onRetry }: { pending: boole
   </div>;
 }
 
-export function BookDetail({ book }: { book: LivroResponse }) {
+export function BookDetail({ book }: { book: LivroDetalheResponse }) {
   const favorites = useFavorites();
   const isFavorite = favorites.ids.includes(book.id);
   const category = book.categoria?.trim();
@@ -26,12 +32,12 @@ export function BookDetail({ book }: { book: LivroResponse }) {
         <h1 id="book-title">{book.titulo}</h1>
         <p className="book-byline">Autoria de {book.autor || 'autor não informado'}</p>
         <dl className="book-metadata">
-          <div><dt>Idioma</dt><dd>Não informado</dd></div>
-          <div><dt>Número de chamada</dt><dd>Não informado</dd></div>
-          <div><dt>Descrição física</dt><dd>Não informada</dd></div>
+          <div><dt>Idioma</dt><dd>{book.idioma || 'Não informado'}</dd></div>
+          <div><dt>Número de chamada</dt><dd>{book.numero_chamada || 'Não informado'}</dd></div>
+          <div><dt>Descrição física</dt><dd>{book.descricao_fisica || 'Não informada'}</dd></div>
         </dl>
         <p className="book-isbn"><strong>ISBN</strong> {book.isbn || 'Não informado'}</p>
-        <section className="book-summary" aria-labelledby="summary-title"><h2 id="summary-title">Resumo</h2><p className="missing-book-data">Resumo não informado.</p></section>
+        <section className="book-summary" aria-labelledby="summary-title"><h2 id="summary-title">Resumo</h2><p className={book.resumo ? undefined : 'missing-book-data'}>{book.resumo || 'Resumo não informado.'}</p></section>
         <section className="book-subjects" aria-labelledby="subjects-title"><h2 id="subjects-title">Assuntos</h2>{category ? <div className="subject-list"><Button variant="subject" asChild><Link to="/acervo" search={{ categoria: category }}>{category}<ChevronRight aria-hidden="true" /></Link></Button></div> : <p className="missing-book-data">Assuntos não informados.</p>}</section>
       </div>
     </article>
@@ -39,11 +45,14 @@ export function BookDetail({ book }: { book: LivroResponse }) {
       <h2 id="copies-title">Exemplares</h2>
       <div className="copies-table-wrap" role="region" aria-label="Exemplares do livro" tabIndex={0}>
         <table className="copies-table">
-          <caption>Disponibilidade geral do acervo</caption>
-          <thead><tr><th scope="col">Informações dos exemplares</th><th scope="col">Situação</th><th scope="col">Localização</th></tr></thead>
+          <caption>Exemplares cadastrados e localização por unidade</caption>
+          <thead><tr><th scope="col">Código / tombo</th><th scope="col">Situação</th><th scope="col">Localização</th></tr></thead>
           <tbody>
-            <tr><td><strong>Total: {book.quantidade_total}</strong><span>Exemplares no acervo</span></td><td>{book.quantidade_disponivel} {book.quantidade_disponivel === 1 ? 'disponível' : 'disponíveis'}</td><td>Não informada</td></tr>
-            <tr><td colSpan={3}>Informações por exemplar não disponíveis.</td></tr>
+            {book.exemplares.length ? book.exemplares.map(exemplar => <tr key={exemplar.id}>
+              <td><strong>{exemplar.numero_tombo}</strong><span>{exemplar.ano ? `Ano: ${exemplar.ano}` : 'Exemplar do acervo'}</span></td>
+              <td>{situacaoExemplar[exemplar.situacao]}</td>
+              <td>{exemplar.localizacao.nome}</td>
+            </tr>) : <tr><td colSpan={3}>Nenhum exemplar cadastrado para este livro.</td></tr>}
           </tbody>
         </table>
       </div>

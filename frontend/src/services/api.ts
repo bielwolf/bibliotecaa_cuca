@@ -6,8 +6,25 @@ export interface LivroResponse {
   autor: string;
   isbn: string | null;
   categoria: string;
+  idioma: string;
+  numero_chamada: string;
+  descricao_fisica: string;
+  resumo: string;
   quantidade_total: number;
   quantidade_disponivel: number;
+}
+export type ExemplarSituacao = 'DISPONIVEL' | 'EMPRESTADO' | 'INDISPONIVEL';
+export interface ExemplarResponse {
+  id: number;
+  livro_id: number;
+  localizacao_id: number;
+  numero_tombo: string;
+  ano: number | null;
+  situacao: ExemplarSituacao;
+  localizacao: { id: number; nome: string };
+}
+export interface LivroDetalheResponse extends LivroResponse {
+  exemplares: ExemplarResponse[];
 }
 export interface LivroFilters { titulo?: string; autor?: string; categoria?: string }
 export function normalizeApiUrl(url?: string) {
@@ -35,7 +52,7 @@ async function request<T>(url: string, signal?: AbortSignal): Promise<T> {
 }
 export const api = {
   livros: (filters: LivroFilters = {}, signal?: AbortSignal) => request<LivroResponse[]>(livrosUrl(API_URL, filters), signal),
-  livro: (id: string, signal?: AbortSignal) => request<LivroResponse>(`${API_URL}/livros/${encodeURIComponent(id)}`, signal),
+  livro: (id: string, signal?: AbortSignal) => request<LivroDetalheResponse>(`${API_URL}/livros/${encodeURIComponent(id)}`, signal),
 };
 export const livrosQuery = (filters: LivroFilters = {}) => queryOptions({
   queryKey: ['livros', filters], queryFn: ({ signal }) => api.livros(filters, signal), retry: false, staleTime: 60_000,
