@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { Facebook, Instagram } from "lucide-react";
 
 const contact = {
@@ -23,34 +22,16 @@ const socialLinks = [
 ];
 
 export function Footer() {
-  const [logoUnavailable, setLogoUnavailable] = useState(false);
-  const logoRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    const logo = logoRef.current;
-    if (logo?.complete && logo.naturalWidth === 0) setLogoUnavailable(true);
-  }, []);
-
   return (
     <footer className="site-footer">
       <div className="footer-content">
         <div className="footer-main">
           <div className="footer-brand" role="img" aria-label="Prefeitura de Fortaleza — Juventude">
-            {logoUnavailable ? (
-              <span className="footer-brand-fallback" aria-hidden="true">
-                <strong>Fortaleza</strong>
-                <small>PREFEITURA</small>
-                <span>Juventude</span>
-              </span>
-            ) : (
-              <img
-                ref={logoRef}
-                src="/imagens/rodape-marca.png"
-                alt=""
-                aria-hidden="true"
-                onError={() => setLogoUnavailable(true)}
-              />
-            )}
+            <span className="footer-brand-fallback" aria-hidden="true">
+              <strong>Fortaleza</strong>
+              <small>PREFEITURA</small>
+              <span>Juventude</span>
+            </span>
           </div>
 
           <section className="footer-contact" aria-labelledby="footer-contact-title">

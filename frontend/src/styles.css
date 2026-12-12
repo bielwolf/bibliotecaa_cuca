@@ -198,15 +198,26 @@
 .mobile-menu { display: none; }
 .main-content { width: min(1180px, calc(100% - 160px)); margin: 0 auto; flex: 1; }
 .search-row { display: grid; grid-template-columns: minmax(0,1fr) 295px; gap: 45px; padding-top: 50px; align-items: center; }
-.search-field { height: 68px; border: 2px solid var(--primary); border-radius: 40px; background: var(--muted); display: grid; grid-template-columns: 65px minmax(0,1fr); align-items: center; padding: 0 10px; }
+.search-field { height: 68px; border: 2px solid var(--primary); border-radius: 40px; background: var(--muted); display: grid; grid-template-columns: 65px minmax(0,1fr); align-items: center; padding: 0 10px; transition: transform 200ms ease-out, box-shadow 200ms ease-out; }
 .search-field button { height: 48px; width: 48px; }
 .search-field svg { width: 32px; height: 32px; }
 .search-field input { background: transparent; border: 0; outline: 0; min-width: 0; width: 100%; font-size: 20px; color: var(--foreground); }
-.search-field:focus-within { outline: 3px solid color-mix(in oklch,var(--primary) 25%, transparent); }
+.search-field:focus-within { outline: 3px solid color-mix(in oklch,var(--primary) 25%, transparent); transform: scale(1.01); box-shadow: 0 4px 14px color-mix(in oklch,var(--primary) 16%, transparent); }
+.search-field:active { transform: scale(.99); }
 .advanced-button { height: 68px; font-size: 20px; font-weight: 500; }
 .advanced-button svg { width: 28px; height: 28px; }
 .library-hero { margin: 52px -15px 35px; }
-.library-hero img { width: 100%; height: auto; display: block; }
+.library-hero img { display: block; width: 100%; height: auto; transform-origin: center; transition: transform 200ms ease-out, box-shadow 200ms ease-out; }
+.event-card { transition: transform 200ms ease-out, box-shadow 200ms ease-out; transform-origin: center; }
+.library-hero img:active, .event-card:active { transform: scale(.98); box-shadow: 0 2px 8px color-mix(in oklch,var(--primary) 24%, transparent); }
+.search-row button, .events-section button, .events-section a { transition: transform 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out, color 200ms ease-out; }
+.search-row button:focus-visible, .events-section button:focus-visible, .events-section a:focus-visible { transform: scale(1.03); box-shadow: 0 0 0 3px color-mix(in oklch,var(--primary) 25%, transparent); }
+.search-row button:active, .events-section button:active, .events-section a:active { transform: scale(.98); box-shadow: 0 2px 8px color-mix(in oklch,var(--primary) 24%, transparent); }
+.events-section .carousel-dot.is-active { transform: scale(1.2); box-shadow: 0 0 0 3px color-mix(in oklch,var(--primary) 20%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .library-hero img:hover, .event-card:hover { transform: scale(1.03); box-shadow: 0 6px 18px color-mix(in oklch,var(--foreground) 12%, transparent); }
+  .search-row button:hover, .events-section button:hover, .events-section a:hover { transform: scale(1.03); }
+}
 .library-section { margin-bottom: 64px; }
 .section-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 16px; margin-bottom: 26px; }
 .section-heading h2 { font-size: 26px; font-weight: 600; line-height: 1.25; min-width: 0; }
@@ -476,7 +487,7 @@
   .advanced-button { height: 48px; font-size: 12px; gap: 5px; padding: 0 10px; }
   .advanced-button span { white-space: normal; text-align: left; line-height: 1.2; }
   .advanced-button svg { width: 22px; height: 22px; }
-  .library-hero { margin: 45px -14px 45px; }
+  .library-hero { margin: 45px -14px; }
   .library-section { margin-bottom: 62px; }
   .section-heading { margin-bottom: 28px; gap: 8px; }
   .section-heading h2 { font-size: 18px; }
@@ -556,4 +567,4 @@
   .book-metadata { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .copies-table { min-width: 390px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; transform: none !important; } }
