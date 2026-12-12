@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { BookOpen, ChevronLeft, ChevronRight, RefreshCw, Unplug } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { BookCover } from '@/components/library/book-cover';
 import { livrosQuery, type LivroFilters, type LivroResponse } from '@/services/api';
@@ -38,25 +38,72 @@ export function BookSection({ title, filters = {}, full = false }: { title: stri
   const query = useQuery(livrosQuery(filters));
   const [page, setPage] = useState(0);
   const [perPage, setPerPage] = useState(6);
+  const [direction, setDirection] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const swipeResetTimeout = useRef<number | null>(null);
+  const lastSwipeAt = useRef(0);
   useEffect(() => {
     const media = window.matchMedia('(max-width: 700px)');
-    const update = () => { setPerPage(media.matches ? 2 : 6); setPage(0); };
+    const update = () => {
+      setPerPage(media.matches ? 2 : 6);
+      setPage(0);
+    };
     update();
     media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
+    return () => {
+      media.removeEventListener('change', update);
+      if (swipeResetTimeout.current !== null) window.clearTimeout(swipeResetTimeout.current);
+    };
   }, []);
   const books = query.data ?? [];
-  const pages = Math.max(1, Math.ceil(books.length / perPage));
-  const current = Math.min(page, pages - 1);
+  const pageCount = Math.max(1, Math.ceil(books.length / perPage));
+  const current = Math.min(page, pageCount - 1);
+  const goToPage = (nextPage: number) => {
+    const next = Math.max(0, Math.min(nextPage, pageCount - 1));
+    setDirection(next >= current ? 1 : -1);
+    setPage(next);
+  };
   return <section className="library-section book-section">
     <div className="section-heading"><h2>{title}</h2>{!full && <Button variant="libraryLink" asChild><Link to="/acervo">+ Ver todos</Link></Button>}{full && query.isSuccess && <span className="result-count">{books.length} {books.length === 1 ? 'livro' : 'livros'}</span>}</div>
     {!books.length ? <CatalogState pending={query.isPending} error={query.isError} onRetry={() => { void query.refetch(); }} /> : <>
       <div className={`carousel-frame ${full ? 'show-all' : ''}`}>
-        {!full && <Button variant="carousel" size="icon" className="carousel-prev" aria-label={`${title}: anteriores`} disabled={current === 0} onClick={() => setPage(current - 1)}><ChevronLeft /></Button>}
-        <div className={full ? 'catalog-grid' : 'books-grid'}>{(full ? books : books.slice(current * perPage, (current + 1) * perPage)).map(book => <BookCard key={book.id} book={book} />)}</div>
-        {!full && <Button variant="carousel" size="icon" className="carousel-next" aria-label={`${title}: próximos`} disabled={current === pages - 1} onClick={() => setPage(current + 1)}><ChevronRight /></Button>}
+        {!full && <Button variant="carousel" size="icon" className="carousel-prev" aria-label={`${title}: anteriores`} disabled={current === 0} onClick={() => goToPage(current - 1)}><ChevronLeft /></Button>}
+        {full ? <div className="catalog-grid">{books.map(book => <BookCard key={book.id} book={book} />)}</div> : <div
+          className="books-carousel"
+          role="region"
+          aria-roledescription="carrossel"
+          aria-label={title}
+          aria-live="polite"
+          onTouchStart={event => {
+            touchStartX.current = event.changedTouches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={event => {
+            const start = touchStartX.current;
+            const end = event.changedTouches[0]?.clientX;
+            touchStartX.current = null;
+            if (start !== null && end !== undefined && Math.abs(end - start) > 40) {
+              lastSwipeAt.current = Date.now();
+              if (swipeResetTimeout.current !== null) window.clearTimeout(swipeResetTimeout.current);
+              swipeResetTimeout.current = window.setTimeout(() => { lastSwipeAt.current = 0; }, 500);
+              goToPage(current + (end < start ? 1 : -1));
+            }
+          }}
+          onClickCapture={event => {
+            if (Date.now() - lastSwipeAt.current < 500) {
+              event.preventDefault();
+              event.stopPropagation();
+              lastSwipeAt.current = 0;
+              if (swipeResetTimeout.current !== null) window.clearTimeout(swipeResetTimeout.current);
+            }
+          }}
+        >
+          <div className="books-carousel-page" key={current} data-direction={direction}>
+            <div className="books-grid">{books.slice(current * perPage, (current + 1) * perPage).map(book => <BookCard key={book.id} book={book} />)}</div>
+          </div>
+        </div>}
+        {!full && <Button variant="carousel" size="icon" className="carousel-next" aria-label={`${title}: próximos`} disabled={current === pageCount - 1} onClick={() => goToPage(current + 1)}><ChevronRight /></Button>}
       </div>
-      {!full && <Dots page={current} count={pages} onChange={setPage} />}
+      {!full && <Dots page={current} count={pageCount} onChange={goToPage} />}
     </>}
   </section>;
 }
